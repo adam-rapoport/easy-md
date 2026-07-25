@@ -1,0 +1,446 @@
+/* ============================================================
+   Easy MD — app chrome
+   Components ported from the Dad Vibe Coding design system
+   (segmented.html, sidebar.html, buttons.html, banners.html).
+   Surfaces stack: bg-app (window) → bg-panel (sidebar) → bg-surface (document).
+   ============================================================ */
+
+* { box-sizing: border-box; margin: 0; }
+
+/* The hidden attribute must always win, even over explicit display values */
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg-app);
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+::selection { background: var(--accent-tint); }
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { border-width: 3px; }
+
+/* ---------- Frame ---------- */
+
+.app {
+  display: grid;
+  grid-template-columns: 264px 1fr;
+  grid-template-rows: minmax(0, 100vh);
+  height: 100vh;
+}
+
+body.sidebar-hidden .app { grid-template-columns: 0 1fr; }
+body.sidebar-hidden .sidebar { display: none; }
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 10px 10px;
+  min-height: 0;
+}
+
+/* Top strip doubles as window-drag area; left padding clears the traffic lights */
+.sidebar-head {
+  flex: none;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding-left: 68px;
+}
+
+.wordmark {
+  font-family: var(--font-pixel);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.group-label {
+  font-family: var(--font-pixel);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 6px 8px 4px;
+}
+
+.rows { display: flex; flex-direction: column; gap: 1px; }
+
+.rowitem {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 450;
+  cursor: pointer;
+  transition: background-color var(--speed);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+}
+.rowitem:hover { background: var(--bg-raised); }
+.rowitem.active {
+  border-color: var(--border-faint);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+.recents-empty {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 4px 8px;
+}
+
+.dither {
+  flex: none;
+  height: 2px;
+  color: var(--border-strong);
+  background: conic-gradient(currentColor 90deg, transparent 90deg 180deg, currentColor 180deg 270deg, transparent 270deg) 0 0/4px 4px;
+  margin: 2px 0;
+}
+
+.sidebar-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 4px 6px 2px;
+}
+
+.foot-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: .5px;
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-muted);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  flex: none;
+  height: 48px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-faint);
+}
+
+/* With the sidebar hidden the traffic lights float over the toolbar */
+body.sidebar-hidden .toolbar { padding-left: 78px; }
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.file-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.file-name.untitled { color: var(--text-muted); }
+
+.dirty-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* ---------- Segmented control (design system verbatim) ---------- */
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  background: var(--bg-inset);
+  border-radius: 9px;
+  padding: 3px;
+}
+.segmented button {
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  transition: color var(--speed);
+}
+.segmented button.active {
+  background: var(--bg-surface);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- Icon buttons (design system verbatim) ---------- */
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--speed), color var(--speed);
+}
+.icon-btn:hover { background: var(--bg-raised); color: var(--text); }
+.icon-btn.active { background: var(--accent-tint); color: var(--accent-text); }
+
+/* ---------- Panes ---------- */
+
+.panes {
+  flex: 1;
+  display: grid;
+  min-height: 0;
+  background: var(--bg-surface);
+}
+
+.pane { min-width: 0; min-height: 0; }
+
+.panes.mode-edit    { grid-template-columns: 1fr; }
+.panes.mode-preview { grid-template-columns: 1fr; }
+.panes.mode-split   { grid-template-columns: 1fr 1fr; }
+
+.panes.mode-edit    .pane-preview { display: none; }
+.panes.mode-preview .pane-editor  { display: none; }
+.panes.mode-split   .pane-preview { border-left: 1px solid var(--border); }
+
+.pane-editor { display: flex; }
+
+#editor {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: var(--bg-surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  padding: 28px 30px 60px;
+  tab-size: 2;
+  caret-color: var(--accent-bright);
+  user-select: text;
+  cursor: text;
+}
+#editor::selection { background: var(--accent-tint); }
+
+.pane-preview { overflow-y: auto; }
+
+/* ---------- Status bar ---------- */
+
+.statusbar {
+  flex: none;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 12px;
+  background: var(--bg-app);
+  border-top: 1px solid var(--border-faint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.status-path {
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.status-counts { flex: none; color: var(--text-dim); }
+
+/* ---------- Buttons (design system verbatim, used by modal) ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color var(--speed), border-color var(--speed), color var(--speed), filter var(--speed);
+}
+.btn.md { height: 34px; padding: 0 14px; font-size: 13.5px; }
+.btn.default { background: var(--bg-surface); border-color: var(--border-strong); color: var(--text); }
+.btn.default:hover { background: var(--bg-raised); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; color: var(--text-muted); }
+.btn.ghost:hover { background: var(--bg-raised); color: var(--text); }
+.btn.danger { background: transparent; color: var(--danger); }
+.btn.danger:hover { background: var(--danger-soft); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+/* ---------- Banners (design system verbatim, stacked top-right) ---------- */
+
+.banners {
+  position: fixed;
+  top: 56px;
+  right: 14px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 60;
+}
+
+.banner {
+  display: flex;
+  gap: 11px;
+  border-radius: 10px;
+  padding: 12px 14px;
+  align-items: flex-start;
+  box-shadow: var(--shadow-pop);
+  animation: fade-up .22s ease;
+}
+.banner .dot { flex: none; width: 7px; height: 7px; border-radius: 999px; margin-top: 6px; }
+.banner .body { flex: 1; }
+.banner b { display: block; font-size: 13px; font-weight: 600; color: var(--text); }
+.banner p { font-size: 12.5px; color: var(--text-muted); margin-top: 1px; }
+.banner .x { border: 0; background: transparent; color: var(--text-dim); font-size: 14px; cursor: pointer; line-height: 1; padding: 2px; }
+.banner.info    { background: var(--accent-tint); }  .banner.info .dot    { background: var(--accent); }
+.banner.success { background: var(--ok-soft); }      .banner.success .dot { background: var(--ok); }
+.banner.warning { background: var(--warn-soft); }    .banner.warning .dot { background: var(--warn); }
+.banner.error   { background: var(--danger-soft); }  .banner.error .dot   { background: var(--danger); }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Modal ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 12, .38);
+  display: grid;
+  place-items: center;
+  z-index: 80;
+}
+
+.modal {
+  width: 400px;
+  max-width: calc(100vw - 48px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  padding: 20px;
+}
+.modal b { display: block; font-size: 15px; font-weight: 700; }
+.modal p { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+.modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.modal-spacer { flex: 1; }
+
+/* ---------- Drop overlay ---------- */
+
+.drop-overlay {
+  position: fixed;
+  inset: 10px;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-tint-2);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.drop-card {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: var(--accent-text);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner { animation: none; }
+}

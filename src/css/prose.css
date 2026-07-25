@@ -1,0 +1,140 @@
+/* ============================================================
+   Easy MD — rendered Markdown ("prose")
+   Base sizes from the design system's typography and chat-bubble
+   specs; blockquote/table/list/task-list styles fill documented
+   gaps in the same voice. The <hr> is the signature dither rule.
+   ============================================================ */
+
+.prose {
+  max-width: 74ch;
+  margin: 0 auto;
+  padding: 30px 34px 80px;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--text);
+  user-select: text;
+  cursor: auto;
+  word-wrap: break-word;
+}
+
+.prose > :first-child { margin-top: 0; }
+
+.prose p { margin: 10px 0; }
+
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+  line-height: 1.2;
+  margin: 30px 0 10px;
+}
+.prose h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }
+.prose h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.6px; padding-bottom: 6px; border-bottom: 1px solid var(--border-faint); }
+.prose h3 { font-size: 19px;   font-weight: 700; letter-spacing: -0.4px; }
+.prose h4 { font-size: 16px;   font-weight: 600; letter-spacing: -0.2px; }
+.prose h5 { font-size: 14.5px; font-weight: 600; }
+.prose h6 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.prose a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--border-strong);
+  transition: text-decoration-color var(--speed);
+}
+.prose a:hover { text-decoration-color: var(--accent-text); }
+
+.prose strong { font-weight: 700; }
+.prose em { font-style: italic; }
+.prose del { color: var(--text-dim); }
+
+/* Inline code — chat-bubbles.html spec */
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+/* Fenced code — tool-block.html well, sized up for documents */
+.prose pre {
+  background: var(--bg-inset);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.prose pre code {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: inherit;
+  color: var(--text);
+}
+
+.prose blockquote {
+  border-left: 3px solid var(--border-strong);
+  padding: 2px 0 2px 14px;
+  margin: 12px 0;
+  color: var(--text-muted);
+}
+.prose blockquote blockquote { margin: 6px 0; }
+
+.prose ul, .prose ol {
+  padding-left: 1.5em;
+  margin: 10px 0;
+}
+.prose li { margin: 4px 0; }
+.prose li > ul, .prose li > ol { margin: 4px 0; }
+.prose ul li::marker, .prose ol li::marker { color: var(--text-dim); }
+
+/* GFM task lists */
+.prose li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.35em; }
+.prose input[type="checkbox"] {
+  accent-color: var(--accent);
+  margin-right: 6px;
+  vertical-align: -2px;
+  pointer-events: none;
+}
+
+.prose table {
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13.5px;
+  display: block;
+  max-width: fit-content;
+  overflow-x: auto;
+}
+.prose th, .prose td {
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  text-align: left;
+}
+.prose th {
+  background: var(--bg-raised);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Signature checkerboard dither rule */
+.prose hr {
+  border: 0;
+  height: 2px;
+  color: var(--border-strong);
+  background: conic-gradient(currentColor 90deg, transparent 90deg 180deg, currentColor 180deg 270deg, transparent 270deg) 0 0/4px 4px;
+  margin: 22px 0;
+}
+
+.prose img {
+  max-width: 100%;
+  border-radius: 6px;
+}

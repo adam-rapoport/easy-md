@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Easy MD</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/prose.css" />
+  <script src="js/boot.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head" data-tauri-drag-region>
+        <span class="wordmark">EASY MD</span>
+      </div>
+      <div class="sidebar-scroll">
+        <div class="group-label">Recent</div>
+        <div class="rows" id="recents"></div>
+        <p class="recents-empty" id="recents-empty">Files you open will show up here.</p>
+      </div>
+      <div class="dither"></div>
+      <div class="sidebar-foot">
+        <span class="foot-hint"><span class="kbd">⌘O</span> open · <span class="kbd">⌘S</span> save</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="toolbar" data-tauri-drag-region>
+        <div class="toolbar-left">
+          <button class="icon-btn" id="sidebar-toggle" title="Toggle sidebar (⌘B)">
+            <svg width="15" height="15" viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="1" width="9" height="1"/><rect x="0" y="1" width="1" height="7"/><rect x="8" y="1" width="1" height="7"/><rect x="0" y="7" width="9" height="1"/><rect x="3" y="1" width="1" height="7"/><rect x="1" y="3" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/></svg>
+          </button>
+          <span class="file-name" id="file-name">Welcome</span>
+          <span class="dirty-dot" id="dirty-dot" hidden title="Unsaved changes"></span>
+        </div>
+        <div class="segmented" id="mode-switch">
+          <button data-mode="edit" title="Edit (⌘1)">Edit</button>
+          <button data-mode="preview" title="Preview (⌘2)">Preview</button>
+          <button data-mode="split" title="Split (⌘3)">Split</button>
+        </div>
+        <div class="toolbar-right">
+          <button class="icon-btn" id="theme-toggle" title="Theme: System">
+            <svg id="theme-icon" width="15" height="15" viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="panes" id="panes">
+        <div class="pane pane-editor" id="pane-editor">
+          <textarea id="editor" spellcheck="true" aria-label="Markdown source"></textarea>
+        </div>
+        <div class="pane pane-preview" id="pane-preview">
+          <article class="prose" id="prose"></article>
+        </div>
+      </section>
+
+      <footer class="statusbar">
+        <span class="status-path" id="status-path">No file open</span>
+        <span class="status-counts" id="status-counts"></span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="banners" id="banners"></div>
+
+  <div class="drop-overlay" id="drop-overlay" hidden>
+    <div class="drop-card">Drop to open</div>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <b id="modal-title">Save changes?</b>
+      <p id="modal-body">“file.md” has unsaved changes. What would you like to do?</p>
+      <div class="modal-actions">
+        <button class="btn md danger" id="modal-discard">Don’t Save</button>
+        <span class="modal-spacer"></span>
+        <button class="btn md default" id="modal-cancel">Cancel</button>
+        <button class="btn md primary" id="modal-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

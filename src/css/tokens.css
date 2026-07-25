@@ -1,0 +1,84 @@
+/* ============================================================
+   DAD VIBE CODING — design tokens
+   "Graphite & Phosphor": cool graphite neutrals + green accent.
+   Sources: Momentum app (canonical), portfolio (light), landing (dark).
+   Apply .theme-light or .theme-dark (or data-theme) to a container.
+   ============================================================ */
+
+:root {
+  /* Shape */
+  --radius-sm: 6px;   /* chips, badges */
+  --radius: 10px;     /* buttons, small cards */
+  --radius-lg: 14px;  /* cards, modals */
+  --radius-xl: 20px;  /* composer, hero frames */
+
+  /* Type */
+  --font-ui: 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-pixel: 'Silkscreen', monospace; /* display/eyebrow only — never body text */
+
+  /* Motion */
+  --speed: 120ms; /* color transitions; 150ms max */
+}
+
+.theme-light, [data-theme="light"] {
+  --bg-app: #f2f3f3;      /* window / page background */
+  --bg-panel: #eaebeb;    /* sidebars, side panels */
+  --bg-surface: #ffffff;  /* cards, composer, active rows */
+  --bg-raised: #f7f8f8;   /* hover rows, code wells */
+  --bg-inset: #e3e4e4;    /* inset wells, segmented track */
+
+  --text: #17181a;
+  --text-muted: #65696e;
+  --text-dim: #94999f;
+
+  --border: #dedfe0;
+  --border-strong: #c8cacc;
+  --border-faint: #e8e9e9;
+
+  --accent: #0f9d63;        /* solid green — buttons */
+  --accent-bright: #0f9d63; /* logo, glows, cursor */
+  --accent-fg: #f4fbf7;     /* text on solid green */
+  --accent-tint: #e2f3eb;   /* soft green fill */
+  --accent-tint-2: #eff8f3; /* softer green fill */
+  --accent-text: #0b7a4d;   /* green text on background (AA) */
+
+  --warn: #b07c18;   --warn-soft: #f5e8c8;
+  --danger: #c2452e; --danger-soft: #f6dcd5;
+  --ok: #0f9d63;     --ok-soft: #dcf0e6;
+
+  --shadow-card: 0 1px 2px rgba(20,24,28,.05), 0 6px 20px -8px rgba(20,24,28,.08);
+  --shadow-composer: 0 1px 2px rgba(20,24,28,.04), 0 10px 32px -12px rgba(20,24,28,.14);
+  --shadow-pop: 0 2px 6px rgba(20,24,28,.08), 0 20px 50px -16px rgba(20,24,28,.22);
+}
+
+.theme-dark, [data-theme="dark"] {
+  --bg-app: #131416;
+  --bg-panel: #18191c;
+  --bg-surface: #1f2024;
+  --bg-raised: #26272c;
+  --bg-inset: #0e0f10;
+
+  --text: #ecedee;
+  --text-muted: #9ba0a6;
+  --text-dim: #61656c;
+
+  --border: #2b2d31;
+  --border-strong: #3c3f45;
+  --border-faint: #232529;
+
+  --accent: #2ecc8c;
+  --accent-bright: #3de39e;
+  --accent-fg: #07130d;
+  --accent-tint: #11352a;
+  --accent-tint-2: #102a21;
+  --accent-text: #4adba0;
+
+  --warn: #d9a93f;   --warn-soft: #38300f;
+  --danger: #e0684f; --danger-soft: #3d1b12;
+  --ok: #2ecc8c;     --ok-soft: #143726;
+
+  --shadow-card: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px -8px rgba(0,0,0,.5);
+  --shadow-composer: 0 1px 2px rgba(0,0,0,.3), 0 10px 32px -12px rgba(0,0,0,.55);
+  --shadow-pop: 0 2px 6px rgba(0,0,0,.4), 0 24px 60px -16px rgba(0,0,0,.75);
+}
