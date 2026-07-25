@@ -45,7 +45,7 @@ body {
   height: 100vh;
 }
 
-body.sidebar-hidden .app { grid-template-columns: 0 1fr; }
+body.sidebar-hidden .app { grid-template-columns: 1fr; }
 body.sidebar-hidden .sidebar { display: none; }
 
 .main {
