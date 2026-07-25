@@ -11,6 +11,7 @@ import { initStore, getPref, setPref } from './store.js';
 import { openFile, saveFile, confirmDiscardIfDirty, isMarkdownPath } from './files.js';
 import { renderRecents, setSidebarVisible } from './sidebar.js';
 import { banner, middleTruncate, debounce } from './ui.js';
+import { setupMenu } from './menu.js';
 import './scrollsync.js';
 
 const WELCOME = `# Welcome to Easy MD
@@ -166,6 +167,7 @@ async function boot() {
 
   wireDragDrop();
   wireCloseGuard();
+  await setupMenu();
 
   const pending = await wireFinderOpens();
   if (pending.length) await openFile(pending[0]);
