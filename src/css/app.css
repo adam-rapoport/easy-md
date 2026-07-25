@@ -67,13 +67,16 @@ body.sidebar-hidden .sidebar { display: none; }
   min-height: 0;
 }
 
-/* Top strip doubles as window-drag area; left padding clears the traffic lights */
+/* Top strip doubles as window-drag area; left padding clears the traffic
+   lights, negative margins cancel the sidebar padding so the whole strip
+   is draggable edge to edge */
 .sidebar-head {
   flex: none;
   height: 48px;
   display: flex;
   align-items: center;
-  padding-left: 68px;
+  margin: 0 -10px;
+  padding-left: 76px;
 }
 
 .wordmark {
@@ -215,6 +218,7 @@ body.sidebar-hidden .toolbar { padding-left: 78px; }
   height: 8px;
   border-radius: 999px;
   background: var(--accent);
+  pointer-events: none;
 }
 
 /* ---------- Segmented control (design system verbatim) ---------- */
