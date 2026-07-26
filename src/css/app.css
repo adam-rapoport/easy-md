@@ -71,8 +71,10 @@ body.sidebar-hidden .sidebar { display: none; }
    lights, negative margins cancel the sidebar padding so the whole strip
    is draggable edge to edge. padding-bottom nudges the text up so its
    optical center lines up with the traffic lights. */
-/* Traffic lights are pinned at y:18 (center 24) in tauri.conf.json, which is
-   exactly this 48px strip's center — so plain vertical centering aligns. */
+/* macOS resets custom traffic-light positions on title changes, so the
+   buttons live at the system default (center ≈14pt from window top).
+   padding-bottom lifts the text's center from 24 to 14 to sit level with
+   them — measured against a real screenshot, don't "fix" back to center. */
 .sidebar-head {
   flex: none;
   height: 48px;
@@ -80,6 +82,7 @@ body.sidebar-hidden .sidebar { display: none; }
   align-items: center;
   margin: 0 -10px;
   padding-left: 78px;
+  padding-bottom: 20px;
 }
 
 .wordmark {
