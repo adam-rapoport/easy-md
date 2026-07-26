@@ -9,6 +9,7 @@ import { openDialog, saveFile, newFile, confirmDiscardIfDirty } from './files.js
 import { setMode } from './viewmode.js';
 import { toggleSidebar } from './sidebar.js';
 import { cycleTheme } from './theme.js';
+import { showAbout } from './about.js';
 
 export async function setupMenu() {
   const menuApi = window.__TAURI__?.menu;
@@ -20,7 +21,7 @@ export async function setupMenu() {
   const appMenu = await Submenu.new({
     text: 'Easy MD',
     items: [
-      await pre({ About: { name: 'Easy MD' } }),
+      await MenuItem.new({ text: 'About Easy MD', action: () => showAbout() }),
       await pre('Separator'),
       await pre('Hide'),
       await pre('HideOthers'),

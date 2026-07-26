@@ -1,6 +1,8 @@
 # Easy MD
 
-A fast, lightweight Markdown viewer/editor for Mac, styled with the Dad Vibe Code design system. Built with Tauri v2 — ~15 MB, opens in under a second.
+A fast, lightweight Markdown viewer/editor for Mac, styled with the Dad Vibe Code design system. Built with Tauri v2 — under 10 MB, opens in under a second.
+
+Free and open source under the [MIT license](LICENSE). By [Adam Rapoport](https://dadvibecoding.vercel.app).
 
 ## Features
 

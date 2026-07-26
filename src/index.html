@@ -13,7 +13,7 @@
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-head" data-tauri-drag-region>
-        <span class="wordmark">EASY MD</span>
+        <span class="wordmark">Easy MD</span>
       </div>
       <div class="sidebar-actions">
         <button class="new-file" id="new-file-btn"><span>New file</span><span>⌘N</span></button>
@@ -71,6 +71,31 @@
 
   <div class="drop-overlay" id="drop-overlay" hidden>
     <div class="drop-card">Drop to open</div>
+  </div>
+
+  <div class="modal-overlay" id="about-overlay" hidden>
+    <div class="modal about-modal" role="dialog" aria-modal="true" aria-label="About Easy MD">
+      <div class="about-head">
+        <span class="about-logo">
+          <svg width="40" height="40" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-label="Pixel coffee cup logo"><g fill="#0F9D63"><rect x="4" y="0" width="2" height="1"/><rect x="5" y="1" width="2" height="1"/><rect x="6" y="2" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="2" y="6" width="11" height="7"/><rect x="3" y="13" width="9" height="1"/><rect x="5" y="14" width="5" height="1"/><rect x="13" y="7" width="2" height="1"/><rect x="15" y="8" width="1" height="3"/><rect x="13" y="11" width="2" height="1"/><rect x="1" y="15" width="13" height="1"/></g><g fill="#4CC896"><rect x="9" y="0" width="2" height="1"/><rect x="10" y="1" width="2" height="1"/><rect x="11" y="2" width="2" height="1"/><rect x="10" y="3" width="2" height="1"/><rect x="9" y="4" width="2" height="1"/></g><g fill="#1C7D55"><rect x="3" y="7" width="9" height="2"/><rect x="3" y="16" width="9" height="1"/></g></svg>
+        </span>
+        <div class="about-title">
+          <b>Easy MD</b>
+          <span class="about-version" id="about-version">v0.1.0</span>
+        </div>
+      </div>
+      <p class="about-by">App by Adam Rapoport</p>
+      <p class="about-links">
+        <a href="https://dadvibecoding.vercel.app">dadvibecoding.vercel.app</a>
+        <span class="about-dot">·</span>
+        <a href="mailto:rapoport.apps@gmail.com">rapoport.apps@gmail.com</a>
+      </p>
+      <p class="about-copy">A fast, lightweight home for your Markdown files.<br>© 2026 Adam Rapoport</p>
+      <div class="modal-actions">
+        <span class="modal-spacer"></span>
+        <button class="btn md default" id="about-close">Close</button>
+      </div>
+    </div>
   </div>
 
   <div class="modal-overlay" id="modal-overlay" hidden>

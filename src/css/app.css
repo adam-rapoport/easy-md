@@ -69,22 +69,24 @@ body.sidebar-hidden .sidebar { display: none; }
 
 /* Top strip doubles as window-drag area; left padding clears the traffic
    lights, negative margins cancel the sidebar padding so the whole strip
-   is draggable edge to edge */
+   is draggable edge to edge. padding-bottom nudges the text up so its
+   optical center lines up with the traffic lights. */
 .sidebar-head {
   flex: none;
   height: 48px;
   display: flex;
   align-items: center;
   margin: 0 -10px;
-  padding-left: 76px;
+  padding-left: 78px;
+  padding-bottom: 6px;
 }
 
 .wordmark {
-  font-family: var(--font-pixel);
-  font-size: 10.5px;
+  font-family: var(--font-ui);
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--text-muted);
+  letter-spacing: -0.1px;
+  color: var(--text);
   pointer-events: none;
 }
 
@@ -460,6 +462,61 @@ body.sidebar-hidden .toolbar { padding-left: 78px; }
   margin-top: 18px;
 }
 .modal-spacer { flex: 1; }
+
+/* ---------- About ---------- */
+
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.about-logo {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+}
+
+.about-title { display: flex; align-items: baseline; gap: 8px; }
+.about-title b { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+
+.about-version {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.about-by {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 14px;
+}
+
+.modal p.about-links {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-text);
+  margin-top: 3px;
+}
+.about-links a {
+  color: var(--accent-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.about-links a:hover { text-decoration: underline; }
+.about-dot { color: var(--text-dim); padding: 0 2px; }
+
+.modal p.about-copy {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 12px;
+  line-height: 1.5;
+}
 
 /* ---------- Drop overlay ---------- */
 
