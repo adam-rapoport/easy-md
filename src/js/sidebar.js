@@ -1,7 +1,7 @@
 // Recents sidebar: render, select, collapse.
 
 import { state, emit, on } from './state.js';
-import { openFile } from './files.js';
+import { openFile, openDialog, newFile } from './files.js';
 import { setPref } from './store.js';
 
 const rowsEl = document.getElementById('recents');
@@ -50,6 +50,8 @@ export function toggleSidebar() {
 }
 
 toggleBtn.addEventListener('click', toggleSidebar);
+document.getElementById('new-file-btn').addEventListener('click', () => newFile());
+document.getElementById('open-file-btn').addEventListener('click', () => openDialog());
 
 on('file-opened', (file) => upsertRecent(file));
 on('open-failed', (path) => removeRecent(path));

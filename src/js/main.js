@@ -8,7 +8,7 @@ import { render } from './preview.js';
 import { setMode } from './viewmode.js';
 import { applyTheme } from './theme.js';
 import { initStore, getPref, setPref } from './store.js';
-import { openFile, saveFile, confirmDiscardIfDirty, isMarkdownPath } from './files.js';
+import { openFile, saveFile, newFile, confirmDiscardIfDirty, isMarkdownPath } from './files.js';
 import { renderRecents, setSidebarVisible } from './sidebar.js';
 import { banner, middleTruncate, debounce } from './ui.js';
 import { setupMenu } from './menu.js';
@@ -69,13 +69,13 @@ const currentWindow = () => tauri()?.window?.getCurrentWindow?.();
 
 function updateTitleAndDot() {
   dirtyDotEl.hidden = !state.dirty;
-  const name = state.file ? state.file.name : 'Welcome';
+  const name = state.file ? state.file.name : (state.untitled ? 'Untitled' : 'Welcome');
   fileNameEl.textContent = name;
   fileNameEl.classList.toggle('untitled', !state.file);
   const win = currentWindow();
   if (win) {
-    const title = state.file
-      ? `${state.file.name}${state.dirty ? ' — Edited' : ''}`
+    const title = state.file || state.untitled
+      ? `${name}${state.dirty ? ' — Edited' : ''}`
       : 'Easy MD';
     win.setTitle(title).catch(() => {});
   }
@@ -85,7 +85,9 @@ function updateStatus() {
   const text = editor.getValue();
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   statusCountsEl.textContent = `${words.toLocaleString()} words · ${text.length.toLocaleString()} chars`;
-  statusPathEl.textContent = state.file ? middleTruncate(state.file.path, 70) : 'No file open';
+  statusPathEl.textContent = state.file
+    ? middleTruncate(state.file.path, 70)
+    : (state.untitled ? 'Not saved yet — ⌘S to choose where' : 'No file open');
   statusPathEl.title = state.file ? state.file.path : '';
 }
 
@@ -97,8 +99,11 @@ function refreshPreview() {
 const debouncedRefresh = debounce(refreshPreview, 120);
 
 editor.onInput(() => {
-  // The welcome page is a throwaway demo buffer — only real files get dirty.
-  state.dirty = !!state.file && editor.getValue() !== state.savedContent;
+  // Real files: dirty when edited. New untitled buffers: dirty once non-empty.
+  // The welcome page stays a throwaway demo buffer — never dirty.
+  state.dirty = state.file
+    ? editor.getValue() !== state.savedContent
+    : state.untitled && editor.getValue() !== '';
   updateTitleAndDot();
   debouncedRefresh();
 });
@@ -110,6 +115,15 @@ on('file-opened', () => {
 });
 
 on('file-saved', () => updateTitleAndDot());
+
+on('file-new', () => {
+  // A blank preview is useless — put new files somewhere typeable.
+  if (state.viewMode === 'preview') setMode('split');
+  updateTitleAndDot();
+  refreshPreview();
+  renderRecents();
+  editor.focus();
+});
 
 function wireDragDrop() {
   const webview = tauri()?.webview?.getCurrentWebview?.();

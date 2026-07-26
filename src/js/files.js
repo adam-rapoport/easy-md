@@ -30,6 +30,16 @@ export async function confirmDiscardIfDirty() {
   return true; // discard
 }
 
+export async function newFile() {
+  if (!(await confirmDiscardIfDirty())) return;
+  state.file = null;
+  state.untitled = true;
+  state.savedContent = '';
+  state.dirty = false;
+  editor.setValue('');
+  emit('file-new');
+}
+
 export async function openFile(path) {
   if (!inTauri()) return;
   if (!(await confirmDiscardIfDirty())) return;
@@ -43,6 +53,7 @@ export async function openFile(path) {
   }
   const { name, dir } = splitPath(path);
   state.file = { path, name, dir };
+  state.untitled = false;
   state.savedContent = content;
   state.dirty = false;
   editor.setValue(content);
@@ -59,11 +70,17 @@ export async function openDialog() {
 }
 
 // Returns true when the file is safely on disk.
+// With no file open (new/welcome buffer), runs a native Save As dialog first.
 export async function saveFile() {
   if (!inTauri()) return false;
   if (!state.file) {
-    banner('info', 'Nothing to save', 'Open a Markdown file first — the welcome page isn’t a file on disk.');
-    return false;
+    const path = await window.__TAURI__.dialog.save({
+      filters: [{ name: 'Markdown', extensions: ['md'] }],
+      defaultPath: 'Untitled.md',
+    });
+    if (!path) return false; // user cancelled the dialog
+    state.file = (({ name, dir }) => ({ path, name, dir }))(splitPath(path));
+    state.untitled = false;
   }
   const contents = editor.getValue();
   try {
@@ -74,6 +91,7 @@ export async function saveFile() {
   }
   state.savedContent = contents;
   state.dirty = false;
+  emit('file-opened', state.file); // refreshes title, recents, preview
   emit('file-saved', state.file);
   return true;
 }

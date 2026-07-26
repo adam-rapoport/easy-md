@@ -5,7 +5,7 @@
 //    menu accelerators are the app's single source of keyboard shortcuts.
 
 import { state } from './state.js';
-import { openDialog, saveFile, confirmDiscardIfDirty } from './files.js';
+import { openDialog, saveFile, newFile, confirmDiscardIfDirty } from './files.js';
 import { setMode } from './viewmode.js';
 import { toggleSidebar } from './sidebar.js';
 import { cycleTheme } from './theme.js';
@@ -41,6 +41,7 @@ export async function setupMenu() {
   const fileMenu = await Submenu.new({
     text: 'File',
     items: [
+      await MenuItem.new({ text: 'New File', accelerator: 'CmdOrCtrl+N', action: () => newFile() }),
       await MenuItem.new({ text: 'Open…', accelerator: 'CmdOrCtrl+O', action: () => openDialog() }),
       await MenuItem.new({ text: 'Save', accelerator: 'CmdOrCtrl+S', action: () => saveFile() }),
       await pre('Separator'),

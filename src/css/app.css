@@ -88,6 +88,44 @@ body.sidebar-hidden .sidebar { display: none; }
   pointer-events: none;
 }
 
+/* New file / Open — new-chat pattern from sidebar.html */
+.sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.new-file, .open-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--speed), background-color var(--speed);
+}
+
+.new-file {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.new-file:hover { filter: brightness(1.06); }
+.new-file span:last-child { font-family: var(--font-mono); font-size: 11px; font-weight: 500; opacity: .75; }
+
+.open-file {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-weight: 500;
+}
+.open-file:hover { background: var(--bg-raised); }
+.open-file span:last-child { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+
 .sidebar-scroll {
   flex: 1;
   overflow-y: auto;

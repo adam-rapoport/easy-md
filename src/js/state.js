@@ -2,6 +2,7 @@
 
 export const state = {
   file: null,            // { path, name, dir } — null until a real file is open
+  untitled: false,       // true for a New File buffer not yet saved to disk
   savedContent: '',      // last content read from / written to disk
   dirty: false,
   viewMode: 'preview',   // 'edit' | 'preview' | 'split'
