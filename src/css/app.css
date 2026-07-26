@@ -71,6 +71,8 @@ body.sidebar-hidden .sidebar { display: none; }
    lights, negative margins cancel the sidebar padding so the whole strip
    is draggable edge to edge. padding-bottom nudges the text up so its
    optical center lines up with the traffic lights. */
+/* Traffic lights are pinned at y:18 (center 24) in tauri.conf.json, which is
+   exactly this 48px strip's center — so plain vertical centering aligns. */
 .sidebar-head {
   flex: none;
   height: 48px;
@@ -78,7 +80,6 @@ body.sidebar-hidden .sidebar { display: none; }
   align-items: center;
   margin: 0 -10px;
   padding-left: 78px;
-  padding-bottom: 6px;
 }
 
 .wordmark {
@@ -471,14 +472,12 @@ body.sidebar-hidden .toolbar { padding-left: 78px; }
   gap: 12px;
 }
 
+/* The app icon PNG is its own rounded tile (with baked-in transparent
+   margins), so no background box — slight negative margin trims the air. */
 .about-logo {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
+  width: 64px;
+  height: 64px;
+  margin: -6px;
 }
 
 .about-title { display: flex; align-items: baseline; gap: 8px; }
