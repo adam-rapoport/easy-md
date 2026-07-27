@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Easy MD app icon: macOS Big Sur-style rounded tile (824px in a 1024 canvas),
-dark inset background, pixel-art 'MD' + block cursor in phosphor green."""
+dark inset background, pixel-art 'MD' + block cursor in phosphor green.
+Writes icon-source.png into the repo root, next to this script's folder."""
+import os
+
 from PIL import Image, ImageDraw
 
 CANVAS = 1024
@@ -58,6 +61,6 @@ for r in range(4, 7):
         y = oy + r * CELL
         d.rectangle([x, y, x + CELL - 1, y + CELL - 1], fill=BRIGHT)
 
-out = "/Users/you/Documents/Claude Code/Easy MD/icon-source.png"
+out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "icon-source.png")
 img.save(out)
 print("saved", out)

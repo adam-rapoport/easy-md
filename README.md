@@ -38,8 +38,6 @@ Note: Finder double-click integration only works in the built app, not in dev mo
 - `src/vendor/` — pinned copies of `marked` (Markdown → HTML) and `DOMPurify` (sanitizer)
 - `src-tauri/` — the native shell: file read/write commands, Finder open-file events, window config, file associations
 
-Design system source: `/Users/you/Documents/Claude Code/Dad vibe coding design system`
-
 ## Deferred to v2
 
 AI features (plain-English file explanations, writing help via the Claude API), autosave, find-in-file (⌘F), syntax highlighting inside code blocks, New File / Save As, tabs, watching for external file changes, code signing for sharing with others.
