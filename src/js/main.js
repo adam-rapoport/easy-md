@@ -26,7 +26,7 @@ A fast, lightweight home for your Markdown files.
 
 ## What renders here
 
-All the GitHub-flavored basics, in the Dad Vibe style:
+All the GitHub-flavored basics:
 
 ### Task lists
 

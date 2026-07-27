@@ -1,6 +1,6 @@
 # Easy MD
 
-A fast, lightweight Markdown viewer/editor for Mac, styled with the Dad Vibe Code design system. Built with Tauri v2 — under 10 MB, opens in under a second.
+A fast, lightweight Markdown viewer/editor for Mac. Built with Tauri v2 — under 10 MB, opens in under a second.
 
 Free and open source under the [MIT license](LICENSE). By [Adam Rapoport](https://dadvibecoding.vercel.app).
 
@@ -19,7 +19,7 @@ Free and open source under the [MIT license](LICENSE). By [Adam Rapoport](https:
    ```bash
    npm install && npm run build
    ```
-2. Open `src-tauri/target/release/bundle/dmg/Easy MD_0.1.0_aarch64.dmg` and drag **Easy MD** into **Applications**
+2. Open `src-tauri/target/release/bundle/dmg/Easy MD_0.1.0_x64.dmg` and drag **Easy MD** into **Applications**
 3. Launch it once from Applications
 4. Make it the default for Markdown: right-click any `.md` file in Finder → **Get Info** → **Open with:** Easy MD → **Change All…**
 

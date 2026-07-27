@@ -24,7 +24,13 @@ body {
   cursor: default;
 }
 
-::selection { background: var(--accent-tint); }
+/* Text selection: the soft green tint works in light mode, but the dark
+   theme's tint token is nearly black on dark surfaces — use a translucent
+   accent green there so highlights stay visibly green. */
+.theme-light, [data-theme="light"] { --selection: var(--accent-tint); }
+.theme-dark,  [data-theme="dark"]  { --selection: rgba(46, 204, 140, .35); }
+
+::selection { background: var(--selection); }
 
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -67,11 +73,9 @@ body.sidebar-hidden .sidebar { display: none; }
   min-height: 0;
 }
 
-/* Top strip doubles as window-drag area; left padding clears the traffic
-   lights, negative margins cancel the sidebar padding so the whole strip
-   is draggable edge to edge. padding-bottom nudges the text up so its
-   optical center lines up with the traffic lights. */
-/* Empty strip: clears the traffic lights and doubles as window-drag area */
+/* Empty strip: clears the traffic lights (at their macOS default position)
+   and doubles as the window-drag area; negative margins cancel the sidebar
+   padding so the whole strip is draggable edge to edge. */
 .sidebar-head {
   flex: none;
   height: 48px;
@@ -331,7 +335,7 @@ body.sidebar-hidden .toolbar { padding-left: 78px; }
   user-select: text;
   cursor: text;
 }
-#editor::selection { background: var(--accent-tint); }
+#editor::selection { background: var(--selection); }
 
 .pane-preview { overflow-y: auto; }
 
