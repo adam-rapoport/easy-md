@@ -2,12 +2,21 @@
 
 const bannersEl = document.getElementById('banners');
 
-export function banner(kind, title, message, timeoutMs = 5000) {
+// Optional action: { label, onClick } adds a button under the message.
+// onClick gets the button so callers can disable/relabel it while working.
+export function banner(kind, title, message, timeoutMs = 5000, action = null) {
   const el = document.createElement('div');
   el.className = `banner ${kind}`;
   el.innerHTML = `<span class="dot"></span><span class="body"><b></b><p></p></span><button class="x" title="Dismiss">✕</button>`;
   el.querySelector('b').textContent = title;
   el.querySelector('p').textContent = message;
+  if (action) {
+    const btn = document.createElement('button');
+    btn.className = 'btn primary action';
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => action.onClick(btn));
+    el.querySelector('.body').appendChild(btn);
+  }
   el.querySelector('.x').addEventListener('click', () => el.remove());
   bannersEl.appendChild(el);
   if (timeoutMs) setTimeout(() => el.remove(), timeoutMs);

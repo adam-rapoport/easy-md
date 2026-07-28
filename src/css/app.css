@@ -415,6 +415,7 @@ body.sidebar-hidden .toolbar { padding-left: 78px; }
 .banner b { display: block; font-size: 13px; font-weight: 600; color: var(--text); }
 .banner p { font-size: 12.5px; color: var(--text-muted); margin-top: 1px; }
 .banner .x { border: 0; background: transparent; color: var(--text-dim); font-size: 14px; cursor: pointer; line-height: 1; padding: 2px; }
+.banner .action { margin-top: 8px; height: 26px; padding: 0 10px; font-size: 12.5px; }
 .banner.info    { background: var(--accent-tint); }  .banner.info .dot    { background: var(--accent); }
 .banner.success { background: var(--ok-soft); }      .banner.success .dot { background: var(--ok); }
 .banner.warning { background: var(--warn-soft); }    .banner.warning .dot { background: var(--warn); }

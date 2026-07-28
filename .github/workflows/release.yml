@@ -1,0 +1,287 @@
+name: Release (both Mac builds)
+
+# One `v*` tag -> BOTH macOS installers (Intel x64 + Apple Silicon arm64),
+# signed + notarized when the Apple secrets exist, published as a DRAFT
+# GitHub Release together with the auto-updater manifest (latest.json).
+# Adam reviews the draft and clicks Publish — nothing goes public on its own.
+#
+# workflow_dispatch = dry run: builds both arches (unsigned unless secrets are
+# set) and uploads workflow artifacts, but creates no release. Use it to test
+# the pipeline before the first real tag.
+#
+# SECRETS (all optional; each activates a layer):
+#   TAURI_SIGNING_PRIVATE_KEY   updater-artifact signing key (generated locally;
+#                               private half of the pubkey in tauri.conf.json)
+#   APPLE_CERTIFICATE           base64 of the Developer ID Application .p12
+#   APPLE_CERTIFICATE_PASSWORD  password for that .p12
+#   APPLE_SIGNING_IDENTITY      e.g. "Developer ID Application: Adam Rapoport (TEAMID)"
+#   APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID
+#                               Apple ID, app-specific password, team id — enables
+#                               notarization (submit + staple via notarize.sh)
+# With none set, the pipeline still works end-to-end and produces unsigned
+# artifacts.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # create the draft release + upload assets
+
+jobs:
+  build:
+    name: build ${{ matrix.arch }} (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # No cross-compiling: each arch builds on its own hardware, so the
+          # bundle always lands in target/release (no per-target subdir).
+          - runner: macos-latest # Apple Silicon
+            arch: aarch64
+          - runner: macos-15-intel # Intel x64
+            arch: x64
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+
+      - name: Set up Rust (stable, host target)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build (src-tauri)
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Export ONLY the secrets that are actually set. Tauri treats the mere
+      # presence of these env vars as "sign this build", so an empty string
+      # from a missing secret must never reach the build step.
+      - name: Configure signing from available secrets
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          for var in TAURI_SIGNING_PRIVATE_KEY APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD \
+                     APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -n "${!var:-}" ]; then
+              echo "$var<<__EOF__" >> "$GITHUB_ENV"
+              echo "${!var}" >> "$GITHUB_ENV"
+              echo "__EOF__" >> "$GITHUB_ENV"
+              echo "  $var: set"
+            else
+              echo "  $var: (not set)"
+            fi
+          done
+          # The updater key's password must be SET even when empty, or the CLI
+          # prompts a nonexistent TTY and fails ("Device not configured").
+          if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
+          fi
+
+      # Tauri signs the .app when the APPLE_CERTIFICATE/APPLE_SIGNING_IDENTITY
+      # env vars are present. Notarization is deliberately NOT done here:
+      # notarytool inside `tauri build` cannot be retried and has flaked on
+      # runner networking — it runs as its own hardened step below.
+      # --bundles app because Tauri's own bundle_dmg.sh needs a GUI session;
+      # the DMG is wrapped below.
+      - name: Build desktop app (${{ matrix.arch }}; sign only)
+        run: |
+          unset APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+          npx tauri build --bundles app
+
+      # The release build leaves multi-GB intermediates (cargo deps,
+      # node_modules) that starve hdiutil of disk on the runner (observed:
+      # "No space left on device" on macos-15-intel). Everything below is
+      # dead weight once the .app bundle exists.
+      - name: Reclaim disk before packaging
+        run: |
+          set -euo pipefail
+          df -h / | tail -1
+          REL="src-tauri/target/release"
+          rm -rf "$REL/deps" "$REL/build" "$REL/incremental" "$REL/.fingerprint" \
+                 node_modules 2>/dev/null || true
+          df -h / | tail -1
+
+      # Notarize + staple the .app BEFORE it goes into the DMG, so the DMG
+      # carries an already-stapled app. The updater's .app.tar.gz (created
+      # during the build, pre-staple) intentionally stays as-is: updates are
+      # verified by the updater's own signature and never carry the browser
+      # quarantine attribute, so Gatekeeper doesn't demand notarization there.
+      - name: Notarize + staple the .app (only when Apple secrets are set)
+        if: env.APPLE_ID != '' && env.APPLE_PASSWORD != '' && env.APPLE_TEAM_ID != ''
+        run: |
+          set -euo pipefail
+          APP="src-tauri/target/release/bundle/macos/Easy MD.app"
+          ditto -c -k --keepParent "$APP" /tmp/easymd-app.zip
+          bash .github/scripts/notarize.sh /tmp/easymd-app.zip
+          xcrun stapler staple "$APP"
+
+      # hdiutil's -srcfolder auto-sizing is flaky on virtualized Intel runners:
+      # it under-sizes the temp image and dies with a bogus "No space left on
+      # device" while the disk has 100+ GB free (observed twice on
+      # macos-15-intel). So: create the image at an EXPLICIT size, copy with
+      # ditto, convert to compressed UDZO — and retry the whole dance, since
+      # diskimages-helper itself can flake.
+      - name: Package a headless-safe .dmg (drag-to-Applications)
+        id: dmg
+        run: |
+          set -euo pipefail
+          BUNDLE="src-tauri/target/release/bundle"
+          APP="$BUNDLE/macos/Easy MD.app"
+          test -d "$APP" || { echo "ERROR: $APP not found"; exit 1; }
+          VERSION="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          DMG="EasyMD_${VERSION}_${{ matrix.arch }}.dmg"
+          STAGING="$(mktemp -d)"
+          cp -R "$APP" "$STAGING/"
+          ln -s /Applications "$STAGING/Applications"
+          SIZE_MB=$(( $(du -sm "$STAGING" | cut -f1) + 150 ))
+          MOUNT="/Volumes/EasyMDBuild"
+          for attempt in 1 2 3; do
+            rm -f rw.dmg "$DMG"
+            hdiutil detach "$MOUNT" -force 2>/dev/null || true
+            if hdiutil create -size "${SIZE_MB}m" -fs "HFS+" -volname "Easy MD" rw.dmg &&
+               hdiutil attach rw.dmg -mountpoint "$MOUNT" -nobrowse &&
+               ditto "$STAGING" "$MOUNT" &&
+               hdiutil detach "$MOUNT" &&
+               hdiutil convert rw.dmg -format UDZO -o "$DMG"; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then echo "::error::DMG creation failed 3x"; exit 1; fi
+            echo "hdiutil attempt $attempt failed — retrying in 20s"; sleep 20
+          done
+          rm -rf "$STAGING" rw.dmg
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "dmg=$DMG" >> "$GITHUB_OUTPUT"
+          ls -lh "$DMG"
+
+      # The .app was signed during the build; the DMG wrapper needs its own
+      # notarization + staple so Gatekeeper accepts the download whole.
+      - name: Notarize + staple the .dmg (only when Apple secrets are set)
+        if: env.APPLE_ID != '' && env.APPLE_PASSWORD != '' && env.APPLE_TEAM_ID != ''
+        run: |
+          set -euo pipefail
+          bash .github/scripts/notarize.sh "${{ steps.dmg.outputs.dmg }}"
+          xcrun stapler staple "${{ steps.dmg.outputs.dmg }}"
+
+      # The updater feeds on .app.tar.gz + .sig (produced by tauri build when
+      # the updater key is present). Rename per-arch so the two builds' assets
+      # don't collide in one release.
+      - name: Collect updater artifacts (if produced)
+        run: |
+          set -euo pipefail
+          BUNDLE="src-tauri/target/release/bundle/macos"
+          V="${{ steps.dmg.outputs.version }}"
+          if [ -f "$BUNDLE/Easy MD.app.tar.gz" ]; then
+            cp "$BUNDLE/Easy MD.app.tar.gz" "EasyMD_${V}_${{ matrix.arch }}.app.tar.gz"
+            cp "$BUNDLE/Easy MD.app.tar.gz.sig" "EasyMD_${V}_${{ matrix.arch }}.app.tar.gz.sig"
+            echo "updater artifacts collected"
+          else
+            echo "no updater artifacts (no updater key for this run)"
+          fi
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: easymd-${{ matrix.arch }}
+          path: |
+            EasyMD_*.dmg
+            EasyMD_*.app.tar.gz
+            EasyMD_*.app.tar.gz.sig
+          if-no-files-found: error
+
+  release:
+    name: draft the GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+
+      # latest.json is what installed apps poll (tauri.conf.json updater
+      # endpoint). It must be attached to the SAME release as the .app.tar.gz
+      # assets its URLs point at. Skipped (with a visible warning) if this run
+      # had no updater key — a release without it simply won't auto-update.
+      - name: Generate updater manifest (latest.json)
+        id: manifest
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          cd assets
+          # Take the version from the built artifacts' names (tauri.conf.json
+          # is their source of truth), NOT from the tag — a test tag like
+          # v0.2.0-signedtest must not break manifest generation.
+          VERSION="$(ls EasyMD_*_x64.dmg | sed -E 's/^EasyMD_(.+)_x64\.dmg$/\1/')"
+          if [ "v${VERSION}" != "$TAG" ]; then
+            echo "::warning::tag $TAG != app version $VERSION (fine for test tags; align them for real releases)"
+          fi
+          if [ ! -f "EasyMD_${VERSION}_aarch64.app.tar.gz.sig" ] || [ ! -f "EasyMD_${VERSION}_x64.app.tar.gz.sig" ]; then
+            echo "::warning::updater artifacts missing — releasing without latest.json (no auto-update for this version)"
+            exit 0
+          fi
+          SIG_ARM="$(cat "EasyMD_${VERSION}_aarch64.app.tar.gz.sig")"
+          SIG_X64="$(cat "EasyMD_${VERSION}_x64.app.tar.gz.sig")"
+          NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          cat > latest.json <<EOF
+          {
+            "version": "${VERSION}",
+            "pub_date": "${NOW}",
+            "platforms": {
+              "darwin-aarch64": {
+                "url": "${BASE}/EasyMD_${VERSION}_aarch64.app.tar.gz",
+                "signature": "${SIG_ARM}"
+              },
+              "darwin-x86_64": {
+                "url": "${BASE}/EasyMD_${VERSION}_x64.app.tar.gz",
+                "signature": "${SIG_X64}"
+              }
+            }
+          }
+          EOF
+          cat latest.json
+
+      # Stable-name DMG aliases so a landing page can hardcode evergreen
+      # links (releases/latest/download/<name> resolves by asset NAME, and
+      # the canonical names embed the version).
+      - name: Add stable-name installer aliases
+        run: |
+          set -euo pipefail
+          cd assets
+          cp EasyMD_*_aarch64.dmg EasyMD_macOS_AppleSilicon.dmg
+          cp EasyMD_*_x64.dmg EasyMD_macOS_Intel.dmg
+
+      - name: Create draft release with all assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft \
+            --title "Easy MD ${TAG#v}" \
+            --notes "Draft — edit these notes, then publish. Intel Macs: EasyMD_*_x64.dmg · Apple Silicon: EasyMD_*_aarch64.dmg" \
+            assets/*

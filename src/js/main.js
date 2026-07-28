@@ -13,6 +13,7 @@ import { renderRecents, setSidebarVisible } from './sidebar.js';
 import { banner, middleTruncate, debounce } from './ui.js';
 import { setupMenu } from './menu.js';
 import './scrollsync.js';
+import { checkForUpdates } from './updater.js';
 
 const WELCOME = `# Welcome to Easy MD
 
@@ -191,6 +192,8 @@ async function boot() {
     refreshPreview();
     updateTitleAndDot();
   }
+
+  checkForUpdates(); // fire-and-forget; only surfaces if an update exists
 }
 
 boot();

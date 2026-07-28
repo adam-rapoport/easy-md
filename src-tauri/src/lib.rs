@@ -52,6 +52,9 @@ pub fn run() {
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_store::Builder::default().build())
     .plugin(tauri_plugin_opener::init())
+    // Auto-update: updater checks/installs, process relaunches after install.
+    .plugin(tauri_plugin_updater::Builder::new().build())
+    .plugin(tauri_plugin_process::init())
     .manage(PendingFiles {
       paths: Mutex::new(Vec::new()),
       frontend_ready: Mutex::new(false),
