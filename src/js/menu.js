@@ -10,6 +10,7 @@ import { setMode } from './viewmode.js';
 import { toggleSidebar } from './sidebar.js';
 import { cycleTheme } from './theme.js';
 import { showAbout } from './about.js';
+import { openFind, findNext, findPrev } from './find.js';
 
 export async function setupMenu() {
   const menuApi = window.__TAURI__?.menu;
@@ -60,6 +61,10 @@ export async function setupMenu() {
       await pre('Copy'),
       await pre('Paste'),
       await pre('SelectAll'),
+      await pre('Separator'),
+      await MenuItem.new({ text: 'Find…', accelerator: 'CmdOrCtrl+F', action: () => openFind() }),
+      await MenuItem.new({ text: 'Find Next', accelerator: 'CmdOrCtrl+G', action: () => findNext() }),
+      await MenuItem.new({ text: 'Find Previous', accelerator: 'Shift+CmdOrCtrl+G', action: () => findPrev() }),
     ],
   });
 

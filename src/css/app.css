@@ -297,6 +297,56 @@ body.sidebar-hidden .toolbar { padding-left: 78px; }
 .icon-btn:hover { background: var(--bg-raised); color: var(--text); }
 .icon-btn.active { background: var(--accent-tint); color: var(--accent-text); }
 
+/* ---------- Find bar ---------- */
+
+.findbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-faint);
+}
+
+.findbar input {
+  width: 240px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--bg-surface);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  outline: none;
+}
+.findbar input:focus { border-color: var(--accent); }
+.findbar input::placeholder { color: var(--text-dim); }
+
+.find-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 0 6px;
+  min-width: 80px;
+}
+
+.findbar .find-close { margin-left: auto; }
+
+/* Match highlights in the preview. Same dark-mode trap as --selection:
+   the dark accent-tint token is near-black, so both themes get explicit
+   mark colors instead. */
+.theme-light, [data-theme="light"] { --find-mark: rgba(15, 157, 99, .18); --find-mark-current: rgba(15, 157, 99, .45); }
+.theme-dark,  [data-theme="dark"]  { --find-mark: rgba(46, 204, 140, .22); --find-mark-current: rgba(46, 204, 140, .5); }
+
+mark.find-mark {
+  background: var(--find-mark);
+  color: inherit;
+  border-radius: 2px;
+}
+mark.find-mark.current { background: var(--find-mark-current); }
+
 /* ---------- Panes ---------- */
 
 .panes {

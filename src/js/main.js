@@ -12,6 +12,7 @@ import { openFile, saveFile, newFile, confirmDiscardIfDirty, isMarkdownPath } fr
 import { renderRecents, setSidebarVisible } from './sidebar.js';
 import { banner, middleTruncate, debounce } from './ui.js';
 import { setupMenu } from './menu.js';
+import { onPreviewRendered } from './find.js';
 import './scrollsync.js';
 import { checkForUpdates } from './updater.js';
 
@@ -94,6 +95,7 @@ function updateStatus() {
 
 function refreshPreview() {
   render(editor.getValue(), state.file ? state.file.dir : null);
+  onPreviewRendered(); // re-apply find marks — render() just wiped them
   updateStatus();
 }
 
