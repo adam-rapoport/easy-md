@@ -97,6 +97,18 @@ jobs:
             echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
           fi
 
+      # createUpdaterArtifacts + a pubkey in tauri.conf.json makes `tauri
+      # build` REQUIRE the private key (verified: exit 1 without it). When
+      # this run has no updater secret, flip the flag off so zero-secrets
+      # builds stay green — the collect step below already tolerates the
+      # missing artifacts, and the release job just warns and skips
+      # latest.json.
+      - name: Disable updater artifacts when no updater key is set
+        if: env.TAURI_SIGNING_PRIVATE_KEY == ''
+        run: |
+          node -e "const fs=require('fs'),f='src-tauri/tauri.conf.json',c=JSON.parse(fs.readFileSync(f));c.bundle.createUpdaterArtifacts=false;fs.writeFileSync(f,JSON.stringify(c,null,2)+'\n')"
+          echo "no updater key — building without updater artifacts"
+
       # Tauri signs the .app when the APPLE_CERTIFICATE/APPLE_SIGNING_IDENTITY
       # env vars are present. Notarization is deliberately NOT done here:
       # notarytool inside `tauri build` cannot be retried and has flaked on

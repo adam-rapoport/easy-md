@@ -46,6 +46,18 @@ the first time). Each secret you add below turns on another layer: updater
 signing, then Apple code signing, then notarization. Add them whenever you're
 ready; nothing else changes.
 
+## Building on your own Mac
+
+A local `npx tauri build` finishes the app and the `.dmg`, then ends with
+`A public key has been found, but no private key` — that's just the updater
+signature step, which only matters for real releases (GitHub handles it
+there). Your built app in `src-tauri/target/release/bundle/` is fine. To make
+the message go away entirely, put this line in `~/.zshrc`:
+
+```sh
+export TAURI_SIGNING_PRIVATE_KEY_PATH="$HOME/.tauri/easymd.key"
+```
+
 ## One-time Apple setup
 
 You need an Apple Developer account ($99/year — you already have one). The
