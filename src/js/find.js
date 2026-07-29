@@ -104,6 +104,10 @@ function renderEditorHighlights() {
     mirror.textContent = '';
     return;
   }
+  // The textarea's writing width shrinks when a classic (non-overlay)
+  // scrollbar is showing; the mirror has no scrollbar, so it must copy the
+  // textarea's clientWidth or the two wrap long lines at different points.
+  mirror.style.width = ta.clientWidth + 'px';
   const text = editor.getValue();
   let html = '';
   let last = 0;
@@ -221,6 +225,14 @@ document.getElementById('find-close').addEventListener('click', () => closeFind(
 ta.addEventListener('scroll', () => {
   if (!mirror.hidden) mirror.scrollTop = ta.scrollTop;
 });
+
+// Pane resizes (window resize, sidebar/view-mode toggles, a scrollbar
+// appearing) move every wrap point, so the marks must be laid out again.
+new ResizeObserver(() => {
+  if (bar.hidden || !query) return;
+  renderEditorHighlights();
+  setCurrentEditorMark();
+}).observe(ta);
 
 // Switching modes changes which surface is navigated; keep the counter, the
 // current-mark classes, and the mirror's visibility in step without
