@@ -109,6 +109,36 @@ jobs:
           node -e "const fs=require('fs'),f='src-tauri/tauri.conf.json',c=JSON.parse(fs.readFileSync(f));c.bundle.createUpdaterArtifacts=false;fs.writeFileSync(f,JSON.stringify(c,null,2)+'\n')"
           echo "no updater key — building without updater artifacts"
 
+      # Fail fast, fail CLEAR: validate the Apple certificate secrets in
+      # seconds, before the multi-minute compile. codesign's own failure mode
+      # ("The specified item could not be found in the keychain") never says
+      # WHICH secret is wrong; this step does.
+      - name: Preflight the Apple signing secrets
+        if: env.APPLE_CERTIFICATE != ''
+        run: |
+          set -uo pipefail
+          P12="$RUNNER_TEMP/preflight.p12"
+          KC="$RUNNER_TEMP/preflight.keychain-db"
+          if ! printf '%s' "$APPLE_CERTIFICATE" | base64 -d > "$P12" 2>/dev/null; then
+            echo "::error::APPLE_CERTIFICATE is not valid base64. Re-create it with: base64 -i your.p12 | gh secret set APPLE_CERTIFICATE --repo ${GITHUB_REPOSITORY}"
+            exit 1
+          fi
+          security create-keychain -p preflight "$KC"
+          if ! security import "$P12" -k "$KC" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign > import.log 2>&1; then
+            cat import.log
+            echo "::error::The .p12 could not be opened — this is almost always a wrong APPLE_CERTIFICATE_PASSWORD (it must be the password invented when EXPORTING the .p12 from Keychain Access, not an Apple ID password)."
+            exit 1
+          fi
+          echo "identities inside the certificate:"
+          security find-identity "$KC" | sed 's/^/  /'
+          if ! security find-identity "$KC" | grep -Fq "$APPLE_SIGNING_IDENTITY"; then
+            echo "::error::APPLE_SIGNING_IDENTITY does not match any identity in the certificate (the list is printed above, though GitHub may mask parts of it). Set the secret to that exact full string."
+            exit 1
+          fi
+          echo "preflight OK: certificate opens, password is right, identity matches"
+          security delete-keychain "$KC"
+          rm -f "$P12" import.log
+
       # Tauri signs the .app when the APPLE_CERTIFICATE/APPLE_SIGNING_IDENTITY
       # env vars are present. Notarization is deliberately NOT done here:
       # notarytool inside `tauri build` cannot be retried and has flaked on
