@@ -114,9 +114,20 @@ jobs:
       # ("The specified item could not be found in the keychain") never says
       # WHICH secret is wrong; this step does.
       - name: Preflight the Apple signing secrets
-        if: env.APPLE_CERTIFICATE != ''
+        if: env.APPLE_CERTIFICATE != '' || env.APPLE_SIGNING_IDENTITY != ''
         run: |
           set -uo pipefail
+          # Half-configured signing must fail HERE with a name, not 7 minutes
+          # later inside codesign (observed: an empty APPLE_CERTIFICATE with
+          # the identity set → opaque "item could not be found in keychain").
+          if [ -z "${APPLE_CERTIFICATE:-}" ]; then
+            echo "::error::APPLE_SIGNING_IDENTITY is set but APPLE_CERTIFICATE is empty or missing. Re-create it with: base64 -i your.p12 | gh secret set APPLE_CERTIFICATE --repo ${GITHUB_REPOSITORY}"
+            exit 1
+          fi
+          if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "::error::APPLE_CERTIFICATE is set but APPLE_SIGNING_IDENTITY is empty or missing."
+            exit 1
+          fi
           P12="$RUNNER_TEMP/preflight.p12"
           KC="$RUNNER_TEMP/preflight.keychain-db"
           if ! printf '%s' "$APPLE_CERTIFICATE" | base64 -d > "$P12" 2>/dev/null; then
