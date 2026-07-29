@@ -13,11 +13,15 @@ const input = document.getElementById('find-input');
 const countEl = document.getElementById('find-count');
 const prose = document.getElementById('prose');
 const ta = document.getElementById('editor');
+const mirror = document.getElementById('editor-highlights');
 
 let query = '';
 let sourceMatches = []; // match start offsets into the editor text
 let marks = [];         // <mark> elements in the preview, document order
-let current = 0;        // one index drives both lists
+let editorMarks = [];   // <mark> elements in the editor mirror, same order as sourceMatches
+let current = 0;        // one index drives all three lists
+
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 const editorVisible = () => state.viewMode !== 'preview';
 const previewVisible = () => state.viewMode !== 'edit';
@@ -89,24 +93,51 @@ function setCurrentMark(scroll) {
   if (scroll) m.scrollIntoView({ block: 'center' });
 }
 
-// setSelectionRange alone doesn't scroll: the line-based estimate gets close
-// (wrapped lines make it inexact), then the blur/focus pass lets the engine
-// snap the selection into view. The whole dance is synchronous, so focus is
-// back on the find input before any queued keystroke lands.
+// Rebuild the editor mirror: the full text, transparent, with the matches
+// wrapped in <mark>s. The mirror is what makes matches visible while focus
+// sits in the find input — a textarea hides both selection and any styling
+// when unfocused.
+function renderEditorHighlights() {
+  editorMarks = [];
+  if (bar.hidden || !query || !editorVisible() || !sourceMatches.length) {
+    mirror.hidden = true;
+    mirror.textContent = '';
+    return;
+  }
+  const text = editor.getValue();
+  let html = '';
+  let last = 0;
+  for (const start of sourceMatches) {
+    html += esc(text.slice(last, start))
+      + '<mark class="find-mark">' + esc(text.slice(start, start + query.length)) + '</mark>';
+    last = start + query.length;
+  }
+  html += esc(text.slice(last));
+  mirror.innerHTML = html;
+  editorMarks = Array.from(mirror.querySelectorAll('mark'));
+  mirror.hidden = false;
+  mirror.scrollTop = ta.scrollTop;
+}
+
+function setCurrentEditorMark() {
+  for (const m of editorMarks) m.classList.remove('current');
+  const m = editorMarks[Math.min(current, editorMarks.length - 1)];
+  if (m) m.classList.add('current');
+}
+
+// The mirror shares the textarea's metrics, so the current mark's offsetTop
+// IS the match's true y-position — exact even across wrapped lines. The
+// selection is still set so Esc drops the user on the match.
 function revealEditorMatch(start, end) {
   ta.setSelectionRange(start, end);
-  const line = editor.getValue().slice(0, start).split('\n').length - 1;
-  const lineHeight = parseFloat(getComputedStyle(ta).lineHeight) || 23;
-  ta.scrollTop = Math.max(0, line * lineHeight - ta.clientHeight / 2);
-  const hadFocus = document.activeElement;
-  ta.blur();
-  ta.focus();
-  if (hadFocus === input) input.focus();
+  const m = editorMarks[Math.min(current, editorMarks.length - 1)];
+  if (m) ta.scrollTop = Math.max(0, m.offsetTop - ta.clientHeight / 2);
 }
 
 function goToCurrent(scroll = true) {
   if (editorVisible() && sourceMatches.length) {
     const i = Math.min(current, sourceMatches.length - 1);
+    setCurrentEditorMark();
     revealEditorMatch(sourceMatches[i], sourceMatches[i] + query.length);
   }
   if (previewVisible()) setCurrentMark(scroll);
@@ -119,6 +150,7 @@ function research(jump) {
   current = 0;
   sourceMatches = query ? findOffsets(editor.getValue(), query) : [];
   if (query) applyMarks();
+  renderEditorHighlights();
   updateCount();
   if (jump && primaryCount()) goToCurrent();
 }
@@ -150,6 +182,9 @@ export function findPrev() { bar.hidden ? openFind() : step(-1); }
 export function closeFind() {
   bar.hidden = true;
   clearMarks();
+  mirror.hidden = true;
+  mirror.textContent = '';
+  editorMarks = [];
   countEl.textContent = '';
   if (editorVisible()) editor.focus();
 }
@@ -161,8 +196,10 @@ export function onPreviewRendered() {
   if (bar.hidden || !query) return;
   sourceMatches = findOffsets(editor.getValue(), query);
   applyMarks();
+  renderEditorHighlights();
   if (current >= primaryCount()) current = Math.max(0, primaryCount() - 1);
   setCurrentMark(false);
+  setCurrentEditorMark();
   updateCount();
 }
 
@@ -179,10 +216,19 @@ document.getElementById('find-prev').addEventListener('click', () => { input.foc
 document.getElementById('find-next').addEventListener('click', () => { input.focus(); step(1); });
 document.getElementById('find-close').addEventListener('click', () => closeFind());
 
-// Switching modes changes which surface is navigated; keep the counter and
-// the current-mark class in step without scrolling anything.
+// The mirror only scrolls by following the textarea; it has no scrollbar of
+// its own (pointer-events: none).
+ta.addEventListener('scroll', () => {
+  if (!mirror.hidden) mirror.scrollTop = ta.scrollTop;
+});
+
+// Switching modes changes which surface is navigated; keep the counter, the
+// current-mark classes, and the mirror's visibility in step without
+// scrolling anything.
 on('viewmode-changed', () => {
   if (bar.hidden || !query) return;
+  renderEditorHighlights();
   setCurrentMark(false);
+  setCurrentEditorMark();
   updateCount();
 });

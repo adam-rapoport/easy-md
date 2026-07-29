@@ -366,7 +366,27 @@ mark.find-mark.current { background: var(--find-mark-current); }
 .panes.mode-preview .pane-editor  { display: none; }
 .panes.mode-split   .pane-preview { border-left: 1px solid var(--border); }
 
-.pane-editor { display: flex; }
+.pane-editor { display: flex; position: relative; }
+
+/* A textarea can't paint highlights inside itself, so find marks live on an
+   invisible mirror of the text behind it. Every metric that moves a glyph
+   (font, size, line-height, padding, tab-size, wrapping) must match #editor
+   exactly, or the marks drift off the words they belong to. */
+.editor-highlights {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 28px 30px 60px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  tab-size: 2;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: transparent;
+  user-select: none;
+  pointer-events: none;
+}
 
 #editor {
   flex: 1;
@@ -374,7 +394,7 @@ mark.find-mark.current { background: var(--find-mark-current); }
   border: 0;
   outline: none;
   resize: none;
-  background: var(--bg-surface);
+  background: transparent; /* .panes supplies the surface; the mirror must show through */
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 13.5px;

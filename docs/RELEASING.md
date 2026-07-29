@@ -52,10 +52,11 @@ A local `npx tauri build` finishes the app and the `.dmg`, then ends with
 `A public key has been found, but no private key` — that's just the updater
 signature step, which only matters for real releases (GitHub handles it
 there). Your built app in `src-tauri/target/release/bundle/` is fine. To make
-the message go away entirely, put this line in `~/.zshrc`:
+the message go away entirely, put this line in `~/.zshrc` (the CLI wants the
+key's contents, not its path — the `_PATH` variant doesn't work):
 
 ```sh
-export TAURI_SIGNING_PRIVATE_KEY_PATH="$HOME/.tauri/easymd.key"
+export TAURI_SIGNING_PRIVATE_KEY="$(cat "$HOME/.tauri/easymd.key")"
 ```
 
 ## One-time Apple setup
